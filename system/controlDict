@@ -1,0 +1,51 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| system/controlDict                                                          |
+| Transient incompressible laminar run with adaptive time step.               |
+| The forceCoeffs function object writes Cd & Cl every step -> used to        |
+| extract the Strouhal number and validate against the literature.            |
+\*---------------------------------------------------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
+
+application     pimpleFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         250;          // ~40 shedding cycles at Re=100 (T ~ 6 s)
+
+deltaT          0.005;
+adjustTimeStep  yes;
+maxCo           0.8;
+maxDeltaT       0.05;
+
+writeControl    adjustableRunTime;
+writeInterval   5;            // write a field snapshot every 5 s (~50 frames)
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    forceCoeffs1
+    {
+        type            forceCoeffs;
+        libs            ("libforces.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (cylinder);
+        rho             rhoInf;     // incompressible -> use a reference density
+        rhoInf          1;
+        log             true;
+        CofR            (0 0 0);
+        liftDir         (0 1 0);
+        dragDir         (1 0 0);
+        pitchAxis       (0 0 1);
+        magUInf         1;          // free-stream speed U
+        lRef            1;          // cylinder diameter D
+        Aref            1;          // D * span = 1 * 1
+    }
+}

@@ -1,0 +1,7 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| constant/turbulenceProperties  --  laminar (Re=100 is below 3D transition) |
+| Note: on OpenFOAM Foundation builds this file is named momentumTransport    |
+\*---------------------------------------------------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object turbulenceProperties; }
+
+simulationType  laminar;

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Run the whole case end to end.
+cd "${0%/*}" || exit 1
+
+echo "==> blockMesh (build the grid)"
+blockMesh > log.blockMesh 2>&1 || { echo "blockMesh FAILED - see log.blockMesh"; exit 1; }
+
+echo "==> checkMesh (sanity-check the grid)"
+checkMesh > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh && echo "    Mesh OK" || echo "    check log.checkMesh"
+
+echo "==> pimpleFoam (solve) - this takes a while, watch log.pimpleFoam"
+pimpleFoam > log.pimpleFoam 2>&1 || { echo "solver FAILED - see log.pimpleFoam"; exit 1; }
+
+echo "==> done. Post-process with:  python3 tools/strouhal.py"
